@@ -282,6 +282,8 @@ class Setting extends Model
 
             If visitor statistics are switched on, Google Analytics collects anonymous information about how the website is used, such as the pages visited and the type of device.
 
+            We also keep our own simple count of visits: the page opened, the website you came from, and the type of device and browser. We do not save your IP address with it, and the records are not linked to your name.
+
             ## Why we use it
 
             - To reply to your request and send you a quote.

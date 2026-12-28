@@ -205,7 +205,7 @@ const countUp = (element) => {
     const duration = 1400;
 
     const frame = (now) => {
-        const progressed = Math.min((now - start) / duration, 1);
+        const progressed = Math.max(0, Math.min((now - start) / duration, 1));
         const eased = 1 - Math.pow(1 - progressed, 3);
         const value = (target * eased).toFixed(decimals);
         const formatted = raw.includes(',') ? Number(value).toLocaleString('en-NG', { minimumFractionDigits: decimals }) : value;

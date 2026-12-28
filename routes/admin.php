@@ -8,6 +8,8 @@ use Illuminate\Support\Facades\Route;
 Route::middleware(['auth', 'verified', 'admin'])->prefix('admin')->group(function () {
     Route::livewire('/', 'pages::admin.dashboard')->name('dashboard');
 
+    Route::livewire('visitors', 'pages::admin.visitors')->name('admin.visitors');
+
     Route::livewire('works', 'pages::admin.works.index')->name('admin.works.index');
     Route::livewire('works/create', 'pages::admin.works.form')->name('admin.works.create');
     Route::livewire('works/{work:id}/edit', 'pages::admin.works.form')->name('admin.works.edit');

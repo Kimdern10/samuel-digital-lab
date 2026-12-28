@@ -12,6 +12,7 @@ test('users who are not admins cannot open the admin', function (string $routeNa
     $this->get(route($routeName))->assertForbidden();
 })->with([
     'dashboard',
+    'admin.visitors',
     'admin.works.index',
     'admin.works.create',
     'admin.quotes.index',
@@ -28,6 +29,7 @@ test('the admin can open every admin page', function (string $routeName) {
     $this->get(route($routeName))->assertOk();
 })->with([
     'dashboard',
+    'admin.visitors',
     'admin.works.index',
     'admin.works.create',
     'admin.quotes.index',
@@ -47,9 +49,9 @@ test('the admin lands on the dashboard after logging in', function () {
         ->assertSee('Welcome back, '.$admin->name);
 });
 
-test('the website header shows log in to visitors, my account to clients and the dashboard to the admin', function () {
+test('the website header hides log in from visitors and shows my account to clients and the dashboard to the admin', function () {
     $this->get(route('home'))
-        ->assertSee('data-test="login-link"', escape: false)
+        ->assertDontSee('data-test="login-link"', escape: false)
         ->assertDontSee('data-test="admin-dashboard-link"', escape: false)
         ->assertDontSee('/register');
 
