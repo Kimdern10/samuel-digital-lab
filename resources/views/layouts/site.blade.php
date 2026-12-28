@@ -8,6 +8,11 @@
 
 @php
     $site = \App\Models\Setting::values();
+    $seoPage = \App\Models\Setting::SEO_PAGES[(string) request()->route()?->getName()] ?? null;
+    $title = $seoPage && filled($site["seo_{$seoPage}_title"]) ? $site["seo_{$seoPage}_title"] : $title;
+    $description = $seoPage && filled($site["seo_{$seoPage}_description"]) ? $site["seo_{$seoPage}_description"] : $description;
+    $needsConsent = \App\Models\Setting::needsConsent();
+    $isAdmin = (bool) auth()->user()?->is_admin;
     $pageTitle = filled($title) ? $title.' · '.$site['business_name'] : $site['business_name'].' · '.$site['seo_title'];
     $metaDescription = $description ?: $site['seo_description'];
     $whatsApp = \App\Support\WhatsApp::link($site['whatsapp_primary'], 'Hello '.$site['business_name'].', I would like a website.');
@@ -60,10 +65,28 @@
         @fonts('plus-jakarta-sans')
         @vite(['resources/css/site.css', 'resources/js/site.js'])
 
-        @if (filled($site['google_analytics_id']) && ! auth()->user()?->is_admin)
-            {{-- Google Analytics is only loaded by site.js after the visitor accepts cookies --}}
-            <meta name="analytics-id" content="{{ $site['google_analytics_id'] }}">
+        @if (filled($site['google_site_verification']))
+            <meta name="google-site-verification" content="{{ $site['google_site_verification'] }}">
         @endif
+        @if (filled($site['bing_site_verification']))
+            <meta name="msvalidate.01" content="{{ $site['bing_site_verification'] }}">
+        @endif
+        @if (filled($site['adsense_client']))
+            <meta name="google-adsense-account" content="{{ $site['adsense_client'] }}">
+        @endif
+
+        @unless ($isAdmin)
+            {{-- Google's scripts are only loaded by site.js after the visitor accepts cookies --}}
+            @if (filled($site['google_analytics_id']))
+                <meta name="analytics-id" content="{{ $site['google_analytics_id'] }}">
+            @endif
+            @if (filled($site['google_ads_id']))
+                <meta name="google-ads-id" content="{{ $site['google_ads_id'] }}" data-label="{{ $site['google_ads_label'] }}">
+            @endif
+            @if (\App\Models\Setting::showsAds())
+                <meta name="adsense-client" content="{{ $site['adsense_client'] }}">
+            @endif
+        @endunless
 
         @livewireStyles
 
@@ -157,7 +180,7 @@
                     <span>© {{ now()->year }} {{ $site['business_name'] }} · {{ $site['city'] }}</span>
                     <span>
                         <a href="{{ route('privacy') }}" wire:navigate.hover>Privacy policy</a>
-                        @if (filled($site['google_analytics_id']))
+                        @if ($needsConsent)
                             · <button type="button" class="link-button" data-cookie-settings>Cookie settings</button>
                         @endif
                         · Designed and built in Nigeria.
@@ -166,9 +189,9 @@
             </div>
         </footer>
 
-        @if (filled($site['google_analytics_id']) && ! auth()->user()?->is_admin)
+        @if ($needsConsent && ! $isAdmin)
             <div class="cookie" data-cookie-banner role="dialog" aria-live="polite" aria-label="Cookie notice" hidden>
-                <p>We use cookies to count visits and improve this website. <a href="{{ route('privacy') }}" wire:navigate.hover>Learn more</a></p>
+                <p>We use cookies to count visits{{ filled($site['google_ads_id']) || \App\Models\Setting::showsAds() ? ', for Google ads' : '' }} and improve this website. <a href="{{ route('privacy') }}" wire:navigate.hover>Learn more</a></p>
                 <div class="cookie__actions">
                     <button type="button" class="btn btn--outline btn--sm" data-cookie-choice="declined">Decline</button>
                     <button type="button" class="btn btn--primary btn--sm" data-cookie-choice="accepted">Accept</button>

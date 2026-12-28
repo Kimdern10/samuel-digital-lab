@@ -45,6 +45,9 @@
                     <flux:sidebar.item icon="chart-bar" :href="route('admin.visitors')" :current="request()->routeIs('admin.visitors')" wire:navigate.hover>
                         {{ __('Visitors') }}
                     </flux:sidebar.item>
+                    <flux:sidebar.item icon="magnifying-glass" :href="route('admin.seo')" :current="request()->routeIs('admin.seo')" wire:navigate.hover>
+                        {{ __('SEO & ads') }}
+                    </flux:sidebar.item>
                     <flux:sidebar.item icon="inbox" :href="route('admin.quotes.index')" :current="request()->routeIs('admin.quotes.*')" :badge="\App\Models\QuoteRequest::query()->where('status', \App\Enums\QuoteStatus::New)->count() ?: null" wire:navigate.hover>
                         {{ __('Quote requests') }}
                     </flux:sidebar.item>

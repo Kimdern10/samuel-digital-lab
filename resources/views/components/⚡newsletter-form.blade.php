@@ -45,6 +45,7 @@ new class extends Component {
 
         $this->reset('email', 'website');
         $this->subscribed = true;
+        $this->dispatch('site-alert', title: "You're on the list!", text: 'We send a short email now and then, never spam.');
     }
 }; ?>
 

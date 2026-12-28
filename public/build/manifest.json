@@ -53,7 +53,7 @@
     "isEntry": true
   },
   "resources/css/site.css": {
-    "file": "assets/site-53025ea6.css",
+    "file": "assets/site-6e64ced4.css",
     "name": "site",
     "names": [
       "site.css"
@@ -62,7 +62,7 @@
     "isEntry": true
   },
   "resources/js/app.js": {
-    "file": "assets/app-BvRk9kiK.js",
+    "file": "assets/app-3df3c39b.js",
     "name": "app",
     "src": "resources/js/app.js",
     "isEntry": true
@@ -74,7 +74,7 @@
     "isEntry": true
   },
   "resources/js/site.js": {
-    "file": "assets/site-3aca2f88.js",
+    "file": "assets/site-e8b85c96.js",
     "name": "site",
     "src": "resources/js/site.js",
     "isEntry": true

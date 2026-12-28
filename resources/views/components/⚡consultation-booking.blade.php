@@ -142,6 +142,8 @@ new class extends Component {
         }
 
         $this->bookedId = $consultation->id;
+        $this->dispatch('lead-sent');
+        $this->dispatch('site-alert', title: 'Your call is booked!', text: "We'll contact you on {$consultation->phone} at that time.");
     }
 }; ?>
 

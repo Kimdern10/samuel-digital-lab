@@ -9,6 +9,7 @@ Route::middleware(['auth', 'verified', 'admin'])->prefix('admin')->group(functio
     Route::livewire('/', 'pages::admin.dashboard')->name('dashboard');
 
     Route::livewire('visitors', 'pages::admin.visitors')->name('admin.visitors');
+    Route::livewire('seo', 'pages::admin.seo')->name('admin.seo');
 
     Route::livewire('works', 'pages::admin.works.index')->name('admin.works.index');
     Route::livewire('works/create', 'pages::admin.works.form')->name('admin.works.create');

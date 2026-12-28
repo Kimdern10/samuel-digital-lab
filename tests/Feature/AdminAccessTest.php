@@ -13,6 +13,7 @@ test('users who are not admins cannot open the admin', function (string $routeNa
 })->with([
     'dashboard',
     'admin.visitors',
+    'admin.seo',
     'admin.works.index',
     'admin.works.create',
     'admin.quotes.index',
@@ -30,6 +31,7 @@ test('the admin can open every admin page', function (string $routeName) {
 })->with([
     'dashboard',
     'admin.visitors',
+    'admin.seo',
     'admin.works.index',
     'admin.works.create',
     'admin.quotes.index',

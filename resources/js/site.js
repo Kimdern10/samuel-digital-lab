@@ -2,6 +2,8 @@
 // Pages are swapped by Livewire's navigation (no full reload), so page features are set
 // up again after every swap by initPage(), and cleaned up before the next one.
 
+import { alertStyle, loadSweetAlert } from './alerts';
+
 const root = document.documentElement;
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 let cleanups = [];
@@ -66,22 +68,34 @@ document.addEventListener('keydown', (event) => {
     }
 });
 
-// Cookie consent: Google Analytics loads only after the visitor accepts
-const CONSENT_KEY = 'sdl-cookie-consent';
+// Cookie consent: Google Analytics, Google Ads and AdSense load only after the visitor accepts
+const googleTag = (name) => document.querySelector(`meta[name="${name}"]`);
+
+// Ads are a new thing to agree to, so an older "yes" for statistics alone does not cover them
+const consentKey = () => (googleTag('google-ads-id') || googleTag('adsense-client') ? 'sdl-cookie-consent-ads' : 'sdl-cookie-consent');
 let analyticsLoaded = false;
+let adsenseLoaded = false;
 
 const getConsent = () => {
     try {
-        return localStorage.getItem(CONSENT_KEY);
+        return localStorage.getItem(consentKey());
     } catch (error) {
         return null;
     }
 };
 
-const loadAnalytics = () => {
-    const id = document.querySelector('meta[name="analytics-id"]')?.content;
+const addScript = (src, attributes = {}) => {
+    const script = document.createElement('script');
+    script.async = true;
+    script.src = src;
+    Object.assign(script, attributes);
+    document.head.append(script);
+};
 
-    if (! id || analyticsLoaded) {
+const loadAnalytics = () => {
+    const ids = [googleTag('analytics-id')?.content, googleTag('google-ads-id')?.content].filter(Boolean);
+
+    if (! ids.length || analyticsLoaded) {
         return;
     }
 
@@ -89,13 +103,68 @@ const loadAnalytics = () => {
     window.dataLayer = window.dataLayer || [];
     window.gtag = function gtag() { window.dataLayer.push(arguments); };
     window.gtag('js', new Date());
-    window.gtag('config', id);
-
-    const script = document.createElement('script');
-    script.async = true;
-    script.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(id)}`;
-    document.head.append(script);
+    ids.forEach((id) => window.gtag('config', id));
+    addScript(`https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(ids[0])}`);
 };
+
+// Fill the ad under a blog article
+const loadAds = () => {
+    const client = googleTag('adsense-client')?.content;
+    const places = document.querySelectorAll('[data-ad][hidden]');
+
+    if (! client || ! places.length) {
+        return;
+    }
+
+    if (! adsenseLoaded) {
+        adsenseLoaded = true;
+        addScript(`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${encodeURIComponent(client)}`, { crossOrigin: 'anonymous' });
+    }
+
+    places.forEach((place) => {
+        place.hidden = false;
+        (window.adsbygoogle = window.adsbygoogle || []).push({});
+    });
+};
+
+const loadGoogle = () => {
+    loadAnalytics();
+    loadAds();
+};
+
+// A quote request or booked call: tell Analytics and Google Ads that an ad or page worked
+window.addEventListener('lead-sent', () => {
+    if (typeof window.gtag !== 'function') {
+        return;
+    }
+
+    const ads = googleTag('google-ads-id');
+
+    if (googleTag('analytics-id')) {
+        window.gtag('event', 'generate_lead');
+    }
+
+    if (ads?.dataset.label) {
+        window.gtag('event', 'conversion', { send_to: `${ads.content}/${ads.dataset.label}` });
+    }
+});
+
+// Thank-you pop-up after a form is sent. The files are fetched when someone starts filling in a form.
+document.addEventListener('focusin', (event) => {
+    if (event.target.closest('form')) {
+        loadSweetAlert().catch(() => {});
+    }
+});
+
+window.addEventListener('site-alert', async (event) => {
+    try {
+        const Swal = await loadSweetAlert();
+
+        Swal.fire({ ...alertStyle(), icon: 'success', title: event.detail.title, text: event.detail.text, confirmButtonText: 'OK' });
+    } catch (error) {
+        // The form shows its own thank-you message too, so nothing is lost.
+    }
+});
 
 const setCookieBanner = (visible) => {
     const banner = document.querySelector('[data-cookie-banner]');
@@ -105,27 +174,73 @@ const setCookieBanner = (visible) => {
     }
 };
 
-// Glide to a section when its link is on this same page
-let glideTimer = null;
+// Section links (Services, Contact...) scroll smoothly and keep the address clean, without "#services"
+const cleanAddress = () => {
+    history.replaceState(history.state, '', location.pathname + location.search);
+};
+
+const goToSection = (id, behavior) => {
+    const section = document.getElementById(id);
+
+    if (! section) {
+        return false;
+    }
+
+    section.scrollIntoView({ behavior });
+
+    // Keyboard and screen reader users carry on from the section too
+    section.setAttribute('tabindex', '-1');
+    section.focus({ preventScroll: true });
+
+    return true;
+};
 
 document.addEventListener('click', (event) => {
     const link = event.target.closest('a[href*="#"]');
 
-    if (! link || reduceMotion || link.pathname !== location.pathname || link.host !== location.host || link.hash.length < 2) {
+    if (! link || event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || link.target === '_blank') {
         return;
     }
 
-    root.classList.add('is-gliding');
-    clearTimeout(glideTimer);
-    glideTimer = setTimeout(() => root.classList.remove('is-gliding'), 1200);
-}, { capture: true });
+    if (link.host !== location.host || link.pathname !== location.pathname || link.hash.length < 2) {
+        return;
+    }
+
+    setMenu(false);
+
+    if (goToSection(link.hash.slice(1), reduceMotion ? 'auto' : 'smooth')) {
+        event.preventDefault();
+    }
+});
+
+// Arriving from another page at a section: go there, then tidy the address
+const openSection = () => {
+    const id = location.hash.slice(1);
+
+    if (! id || ! goToSection(id, 'auto')) {
+        return;
+    }
+
+    cleanAddress();
+
+    // Pictures and fonts can still move things while the page loads, so line up once more
+    if (document.readyState !== 'complete') {
+        const landed = window.scrollY;
+
+        window.addEventListener('load', () => {
+            if (Math.abs(window.scrollY - landed) < 4) {
+                document.getElementById(id)?.scrollIntoView();
+            }
+        }, { once: true });
+    }
+};
 
 document.addEventListener('click', (event) => {
     const choice = event.target.closest('[data-cookie-choice]');
 
     if (choice) {
         try {
-            localStorage.setItem(CONSENT_KEY, choice.dataset.cookieChoice);
+            localStorage.setItem(consentKey(), choice.dataset.cookieChoice);
         } catch (error) {
             // Without storage the choice lasts for this visit only.
         }
@@ -133,7 +248,7 @@ document.addEventListener('click', (event) => {
         setCookieBanner(false);
 
         if (choice.dataset.cookieChoice === 'accepted') {
-            loadAnalytics();
+            loadGoogle();
         }
 
         return;
@@ -472,7 +587,7 @@ const initPage = () => {
     const consent = getConsent();
 
     if (consent === 'accepted') {
-        loadAnalytics();
+        loadGoogle();
     }
 
     setCookieBanner(consent === null && analyticsLoaded === false);
@@ -482,6 +597,7 @@ const initPage = () => {
     initFaq();
     initLivePreviews();
     initLightbox();
+    openSection();
 };
 
 // Livewire's navigation replaces the <html> attributes with the server's, which have no

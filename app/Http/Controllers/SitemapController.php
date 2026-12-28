@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Post;
+use App\Models\Setting;
 use App\Models\Work;
 use Illuminate\Http\Response;
 
@@ -38,5 +39,18 @@ class SitemapController extends Controller
         ];
 
         return response(implode("\n", $lines)."\n")->header('Content-Type', 'text/plain; charset=UTF-8');
+    }
+
+    /**
+     * Tell Google AdSense which account may sell ads on this website.
+     */
+    public function ads(): Response
+    {
+        $client = Setting::get('adsense_client');
+
+        abort_if($client === '', Response::HTTP_NOT_FOUND);
+
+        return response('google.com, '.str_replace('ca-', '', $client).", DIRECT, f08c47fec0942fa0\n")
+            ->header('Content-Type', 'text/plain; charset=UTF-8');
     }
 }

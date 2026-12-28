@@ -137,6 +137,8 @@ new class extends Component {
             report($exception);
         }
 
+        $this->dispatch('lead-sent');
+        $this->dispatch('site-alert', title: 'Request sent!', text: "Thank you! We'll reply on WhatsApp or by email within one working day.");
         $this->finish();
     }
 

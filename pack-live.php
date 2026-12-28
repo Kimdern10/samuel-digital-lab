@@ -6,7 +6,6 @@
  *
  * Run: php pack-live.php
  */
-
 set_time_limit(0);
 
 $root = str_replace('\\', '/', __DIR__);

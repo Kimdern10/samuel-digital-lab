@@ -56,6 +56,8 @@
                 {{ $post->bodyHtml() }}
             </article>
 
+            <x-ad-slot />
+
             <div class="article-cta card" data-reveal>
                 <h2>Need a website for your business?</h2>
                 <p>Tell us what you need and we'll reply on WhatsApp within one working day with a fixed price.</p>

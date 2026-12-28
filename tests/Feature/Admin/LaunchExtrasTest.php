@@ -13,7 +13,7 @@ test('visitor statistics and the cookie notice are offered to visitors once an I
         ->assertDontSee('data-cookie-banner', escape: false);
 
     $this->actingAs($admin);
-    Livewire::test('pages::admin.settings')
+    Livewire::test('pages::admin.seo')
         ->set('analyticsId', 'g-abc123xyz')
         ->call('saveAnalytics')
         ->assertHasNoErrors();
@@ -33,7 +33,7 @@ test('visitor statistics and the cookie notice are offered to visitors once an I
 test('the analytics ID must look like a Google Analytics measurement ID', function () {
     $this->actingAs(User::factory()->admin()->create());
 
-    Livewire::test('pages::admin.settings')
+    Livewire::test('pages::admin.seo')
         ->set('analyticsId', 'UA-12345')
         ->call('saveAnalytics')
         ->assertHasErrors('analyticsId');

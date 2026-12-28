@@ -92,7 +92,7 @@ new #[Title('Dashboard')] class extends Component {
                 'done' => filled($settings['google_analytics_id']),
                 'title' => __('Turn on visitor statistics'),
                 'hint' => __('See how many people visit and what they read.'),
-                'url' => route('admin.settings'),
+                'url' => route('admin.seo'),
             ],
             [
                 'done' => filled($settings['privacy_policy']),

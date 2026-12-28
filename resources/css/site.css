@@ -45,8 +45,7 @@
 /* ---------- Base ---------- */
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; scroll-padding-top: 88px; }
-/* Only links to a section on the same page glide; opening a new page starts at the top at once */
-html.is-gliding { scroll-behavior: smooth; }
+[tabindex="-1"]:focus { outline: none; }
 body {
     margin: 0; background: var(--bg); color: var(--ink);
     font: 400 16px/1.7 var(--font); -webkit-font-smoothing: antialiased; overflow-x: hidden;
@@ -660,6 +659,11 @@ a.frame__addr:hover { color: var(--ink); }
     .marquee__track { animation: none; flex-wrap: wrap; width: auto; justify-content: center; row-gap: 12px; }
     .marquee__dup { display: none; }
 }
+
+/* Google ad under a blog article */
+.ad { margin-top: 48px; min-height: 120px; text-align: center; }
+.ad[hidden] { display: none; }
+.ad__label { display: block; margin-bottom: 8px; color: var(--muted); font-size: 12px; }
 
 /* Live blog search */
 .blog-search { position: relative; }

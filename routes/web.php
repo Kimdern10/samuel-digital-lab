@@ -19,6 +19,7 @@ Route::view('privacy', 'privacy')->name('privacy');
 Route::get('newsletter/unsubscribe/{token}', [NewsletterController::class, 'unsubscribe'])->name('newsletter.unsubscribe');
 Route::get('sitemap.xml', SitemapController::class)->name('sitemap');
 Route::get('robots.txt', [SitemapController::class, 'robots'])->name('robots');
+Route::get('ads.txt', [SitemapController::class, 'ads'])->name('ads');
 Route::post('visit', VisitController::class)->middleware('throttle:60,1')->name('visit');
 
 require __DIR__.'/admin.php';

@@ -43,6 +43,20 @@ class Setting extends Model
         'logo_path' => '',
         'logo_show_name' => '1',
         'google_analytics_id' => '',
+        'google_site_verification' => '',
+        'bing_site_verification' => '',
+        'google_ads_id' => '',
+        'google_ads_label' => '',
+        'adsense_client' => '',
+        'adsense_slot' => '',
+        'seo_work_title' => '',
+        'seo_work_description' => '',
+        'seo_blog_title' => '',
+        'seo_blog_description' => '',
+        'seo_about_title' => '',
+        'seo_about_description' => '',
+        'seo_call_title' => '',
+        'seo_call_description' => '',
         'privacy_policy' => '',
         'calc_eyebrow' => 'Price estimate',
         'calc_title' => 'What will your website cost?',
@@ -179,10 +193,24 @@ class Setting extends Model
     public const array BUSINESS_KEYS = [
         'business_name', 'tagline', 'whatsapp_primary', 'whatsapp_secondary', 'email', 'city',
         'facebook_url', 'instagram_url', 'x_url', 'linkedin_url', 'tiktok_url', 'logo_path', 'logo_show_name',
-        'google_analytics_id', 'privacy_policy', 'google_rating', 'google_review_count', 'google_reviews_url',
+        'google_analytics_id', 'google_site_verification', 'bing_site_verification', 'google_ads_id', 'google_ads_label', 'adsense_client', 'adsense_slot',
+        'seo_work_title', 'seo_work_description', 'seo_blog_title', 'seo_blog_description', 'seo_about_title', 'seo_about_description', 'seo_call_title', 'seo_call_description',
+        'privacy_policy', 'google_rating', 'google_review_count', 'google_reviews_url',
         'calc_eyebrow', 'calc_title', 'calc_text', 'calc_extra_page_price',
         'consult_enabled', 'consult_start', 'consult_end', 'consult_minutes', 'consult_interval', 'consult_days_ahead', 'consult_notice_hours', 'bank_details',
         'about_eyebrow', 'about_title', 'about_name', 'about_role', 'about_photo_path', 'about_cv_path', 'github_url', 'about_story',
+    ];
+
+    /**
+     * Pages whose Google title and description can be changed in the admin, by route name.
+     *
+     * @var array<string, string>
+     */
+    public const array SEO_PAGES = [
+        'work.index' => 'work',
+        'blog.index' => 'blog',
+        'about' => 'about',
+        'consultation' => 'call',
     ];
 
     private const string CACHE_KEY = 'site-settings';
@@ -208,6 +236,22 @@ class Setting extends Model
     public static function get(string $key): string
     {
         return self::values()[$key] ?? '';
+    }
+
+    /**
+     * Does the site use anything from Google that needs the visitor's permission first?
+     */
+    public static function needsConsent(): bool
+    {
+        return self::get('google_analytics_id') !== '' || self::showsAds() || self::get('google_ads_id') !== '';
+    }
+
+    /**
+     * Are Google ads (AdSense) shown on blog articles?
+     */
+    public static function showsAds(): bool
+    {
+        return self::get('adsense_client') !== '' && self::get('adsense_slot') !== '';
     }
 
     /**
@@ -272,6 +316,9 @@ class Setting extends Model
         $business = $values['business_name'];
         $email = $values['email'];
         $phone = $values['whatsapp_primary'];
+        $ads = self::get('google_ads_id') !== '' || self::showsAds()
+            ? "\n\nWe also use Google advertising. If you accept cookies, Google may use them to show ads and to tell us when one of our ads led to a request."
+            : '';
 
         return <<<MARKDOWN
             This page explains what personal information {$business} collects through this website, why, and what you can ask us to do with it. We follow the Nigeria Data Protection Act 2023.
@@ -280,7 +327,7 @@ class Setting extends Model
 
             When you send a quote request we collect your **name**, **phone or WhatsApp number**, and, if you give them, your **business name**, **email address** and the **details of your project**. We also record your IP address to protect the form from spam.
 
-            If visitor statistics are switched on, Google Analytics collects anonymous information about how the website is used, such as the pages visited and the type of device.
+            If visitor statistics are switched on, Google Analytics collects anonymous information about how the website is used, such as the pages visited and the type of device.{$ads}
 
             We also keep our own simple count of visits: the page opened, the website you came from, and the type of device and browser. We do not save your IP address with it, and the records are not linked to your name.
 
