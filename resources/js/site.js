@@ -12,15 +12,41 @@ const onCleanup = (callback) => cleanups.push(callback);
 
 // Header turns solid after scrolling, and a thin bar shows how far down the page you are
 let ticking = false;
+let header = null;
+let progressBar = null;
+let scrollRange = 0;
+
+// Measured only when the page changes size, so scrolling itself has almost nothing to work out
+const measure = () => {
+    scrollRange = root.scrollHeight - window.innerHeight;
+};
 
 const onScroll = () => {
     const scrolled = window.scrollY;
-    const height = document.documentElement.scrollHeight - window.innerHeight;
 
-    document.querySelector('.site-header')?.classList.toggle('is-solid', scrolled > 24);
-    document.querySelector('.progress')?.style.setProperty('--progress', height > 0 ? (scrolled / height).toFixed(4) : 0);
+    header?.classList.toggle('is-solid', scrolled > 24);
+
+    if (progressBar) {
+        progressBar.style.transform = `scaleX(${scrollRange > 0 ? Math.min(scrolled / scrollRange, 1).toFixed(4) : 0})`;
+    }
+
     ticking = false;
 };
+
+const initScroll = () => {
+    header = document.querySelector('.site-header');
+    progressBar = document.querySelector('.progress');
+    measure();
+    onScroll();
+
+    if ('ResizeObserver' in window) {
+        const observer = new ResizeObserver(measure);
+        observer.observe(document.body);
+        onCleanup(() => observer.disconnect());
+    }
+};
+
+window.addEventListener('resize', measure, { passive: true });
 
 window.addEventListener('scroll', () => {
     if (! ticking) {
@@ -78,6 +104,21 @@ const setCookieBanner = (visible) => {
         banner.hidden = ! visible;
     }
 };
+
+// Glide to a section when its link is on this same page
+let glideTimer = null;
+
+document.addEventListener('click', (event) => {
+    const link = event.target.closest('a[href*="#"]');
+
+    if (! link || reduceMotion || link.pathname !== location.pathname || link.host !== location.host || link.hash.length < 2) {
+        return;
+    }
+
+    root.classList.add('is-gliding');
+    clearTimeout(glideTimer);
+    glideTimer = setTimeout(() => root.classList.remove('is-gliding'), 1200);
+}, { capture: true });
 
 document.addEventListener('click', (event) => {
     const choice = event.target.closest('[data-cookie-choice]');
@@ -175,7 +216,7 @@ document.addEventListener('click', (event) => {
 
 // A soft light that follows the pointer across cards
 document.addEventListener('pointermove', (event) => {
-    const card = event.target.closest?.('.card');
+    const card = event.pointerType === 'mouse' ? event.target.closest?.('.card') : null;
 
     if (card) {
         const box = card.getBoundingClientRect();
@@ -286,7 +327,7 @@ const initReveal = () => {
 
             observer.unobserve(element);
         });
-    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.12 });
+    }, { rootMargin: '0px 0px 12% 0px', threshold: 0 });
 
     targets.forEach((element) => observer.observe(element));
     onCleanup(() => observer.disconnect());
@@ -435,7 +476,7 @@ const initPage = () => {
     }
 
     setCookieBanner(consent === null && analyticsLoaded === false);
-    onScroll();
+    initScroll();
     initRotators();
     initReveal();
     initFaq();
