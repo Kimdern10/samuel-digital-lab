@@ -112,10 +112,10 @@ new #[Title('Testimonials')] class extends Component {
 <div class="flex flex-col gap-6">
     <div class="flex flex-wrap items-end justify-between gap-4">
         <div>
-            <flux:heading size="xl" level="1">{{ __('Testimonials') }}</flux:heading>
+            <flux:heading size="xl" level="1">{{ __('Client reviews') }}</flux:heading>
             <flux:text class="mt-1">{{ __('What clients say about you. The section shows on the home page once you add one.') }}</flux:text>
         </div>
-        <flux:button variant="primary" icon="plus" wire:click="create">{{ __('Add a testimonial') }}</flux:button>
+        <flux:button variant="primary" icon="plus" wire:click="create">{{ __('Add a review') }}</flux:button>
     </div>
 
     @if ($this->testimonials->isEmpty())
@@ -144,7 +144,7 @@ new #[Title('Testimonials')] class extends Component {
 
     <flux:modal name="testimonial-form" class="w-full max-w-lg">
         <form wire:submit="save" class="grid gap-5">
-            <flux:heading size="lg">{{ $editingId ? __('Edit testimonial') : __('Add a testimonial') }}</flux:heading>
+            <flux:heading size="lg">{{ $editingId ? __('Edit review') : __('Add a review') }}</flux:heading>
             <flux:input wire:model="name" :label="__('Client name')" required />
             <flux:input wire:model="role" :label="__('Role and business')" placeholder="Owner, Eze Catering Services" />
             <flux:textarea wire:model="quote" :label="__('What they said')" rows="4" required />

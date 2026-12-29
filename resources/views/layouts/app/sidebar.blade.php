@@ -79,13 +79,13 @@
                         {{ __('Cost calculator') }}
                     </flux:sidebar.item>
                     <flux:sidebar.item icon="chat-bubble-bottom-center-text" :href="route('admin.testimonials')" :current="request()->routeIs('admin.testimonials')" wire:navigate.hover>
-                        {{ __('Testimonials') }}
+                        {{ __('Client reviews') }}
                     </flux:sidebar.item>
                     <flux:sidebar.item icon="question-mark-circle" :href="route('admin.faqs')" :current="request()->routeIs('admin.faqs')" wire:navigate.hover>
                         {{ __('Questions') }}
                     </flux:sidebar.item>
                     <flux:sidebar.item icon="cog-6-tooth" :href="route('admin.settings')" :current="request()->routeIs('admin.settings')" wire:navigate.hover>
-                        {{ __('Business details') }}
+                        {{ __('Business & social links') }}
                     </flux:sidebar.item>
                 </flux:sidebar.group>
             </flux:sidebar.nav>

@@ -97,7 +97,7 @@ class Setting extends Model
         'hero_secondary_button' => 'See our work',
         'hero_note' => 'Business, e-commerce, portfolio, blog and news websites, and landing pages.',
         'speed_card_url' => 'news-site.example.ng',
-        'speed_card_footer' => '218 tests passed',
+        'speed_card_footer' => 'Tested before launch',
 
         // Home page: sections
         'services_eyebrow' => 'What we do',
@@ -156,13 +156,13 @@ class Setting extends Model
         'process_steps' => [
             ['title' => 'Chat', 'text' => 'Tell us about your business and what the site must do.', 'note' => '15-minute WhatsApp call'],
             ['title' => 'Quote', 'text' => 'A fixed price, a timeline and a list of pages. No surprises.', 'note' => '50% deposit to start'],
-            ['title' => 'Build', 'text' => 'We build on a preview link you can open on your phone any time.', 'note' => '7 to 14 days'],
+            ['title' => 'Build', 'text' => 'We build on a preview link you can open on your phone any time.', 'note' => '14 to 21 days'],
             ['title' => 'Launch', 'text' => 'Your domain goes live, Google is told, and we train your team.', 'note' => 'Balance on launch day'],
         ],
         'why_points' => [
             ['title' => 'Clean and modern design', 'text' => 'A look that builds trust with your customers from the first visit.'],
             ['title' => 'Affordable pricing', 'text' => 'A fixed price agreed before we start. No hidden costs.'],
-            ['title' => 'Fast delivery', 'text' => 'From 3 days for a landing page, 7 to 21 days for full websites.'],
+            ['title' => 'Fast delivery', 'text' => 'From 3 days for a landing page, 14 to 21 days for full websites.'],
             ['title' => 'Ongoing support', 'text' => 'We stay with you after launch for updates, backups and fixes.'],
             ['title' => 'Custom solutions', 'text' => 'Booking, payments, portals: built around how your business works.'],
         ],
