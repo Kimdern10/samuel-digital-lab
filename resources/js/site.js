@@ -68,14 +68,14 @@ document.addEventListener('keydown', (event) => {
     }
 });
 
-// Cookie consent: Google Analytics, Tag Manager, Google Ads and AdSense load only after the visitor accepts
+// Cookie consent: Google Analytics, Google Ads and AdSense load only after the visitor accepts.
+// Tag Manager loads for everyone, without cookies until they accept.
 const googleTag = (name) => document.querySelector(`meta[name="${name}"]`);
 
 // Ads are a new thing to agree to, so an older "yes" for statistics alone does not cover them
 const consentKey = () => (googleTag('tag-manager-id') || googleTag('google-ads-id') || googleTag('adsense-client') ? 'sdl-cookie-consent-ads' : 'sdl-cookie-consent');
 let analyticsLoaded = false;
 let adsenseLoaded = false;
-let tagManagerLoaded = false;
 
 const getConsent = () => {
     try {
@@ -108,17 +108,16 @@ const loadAnalytics = () => {
     addScript(`https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(ids[0])}`);
 };
 
-const loadTagManager = () => {
-    const id = googleTag('tag-manager-id')?.content;
-
-    if (! id || tagManagerLoaded) {
+// Tag Manager itself is in the page's head; the visitor's answer decides if it may use cookies
+const setTagManagerCookies = (allowed) => {
+    if (! googleTag('tag-manager-id') || typeof window.gtag !== 'function') {
         return;
     }
 
-    tagManagerLoaded = true;
-    window.dataLayer = window.dataLayer || [];
-    window.dataLayer.push({ 'gtm.start': Date.now(), event: 'gtm.js' });
-    addScript(`https://www.googletagmanager.com/gtm.js?id=${encodeURIComponent(id)}`);
+    const choice = allowed ? 'granted' : 'denied';
+
+    window.gtag('consent', 'update', { ad_storage: choice, ad_user_data: choice, ad_personalization: choice, analytics_storage: choice });
+    window.gtag('set', 'ads_data_redaction', ! allowed);
 };
 
 // Fill the ad under a blog article
@@ -143,14 +142,14 @@ const loadAds = () => {
 
 const loadGoogle = () => {
     loadAnalytics();
-    loadTagManager();
     loadAds();
 };
 
 // A quote request or booked call: tell Analytics and Google Ads that an ad or page worked
 window.addEventListener('lead-sent', () => {
     // In Tag Manager, use a "Custom Event" trigger named lead_sent
-    if (tagManagerLoaded) {
+    if (googleTag('tag-manager-id')) {
+        window.dataLayer = window.dataLayer || [];
         window.dataLayer.push({ event: 'lead_sent' });
     }
 
@@ -266,6 +265,7 @@ document.addEventListener('click', (event) => {
         }
 
         setCookieBanner(false);
+        setTagManagerCookies(choice.dataset.cookieChoice === 'accepted');
 
         if (choice.dataset.cookieChoice === 'accepted') {
             loadGoogle();

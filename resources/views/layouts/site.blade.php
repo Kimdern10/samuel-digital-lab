@@ -31,6 +31,23 @@
 <html lang="en-NG">
     <head>
         <meta charset="utf-8">
+        @if (filled($site['google_tag_manager_id']) && ! $isAdmin)
+            {{-- Google's own tag code. Its cookies stay off until the visitor accepts them (site.js turns them on) --}}
+            <script>
+                window.dataLayer = window.dataLayer || [];
+                function gtag(){dataLayer.push(arguments);}
+                (() => {
+                    let choice = 'denied';
+                    try { choice = localStorage.getItem('sdl-cookie-consent-ads') === 'accepted' ? 'granted' : 'denied'; } catch (error) {}
+                    gtag('consent', 'default', { ad_storage: choice, ad_user_data: choice, ad_personalization: choice, analytics_storage: choice });
+                    gtag('set', 'ads_data_redaction', choice === 'denied');
+                })();
+            </script>
+            <script async src="https://www.googletagmanager.com/gtm.js?id={{ $site['google_tag_manager_id'] }}"></script>
+            <script>
+                gtag('js', new Date());
+            </script>
+        @endif
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
         <title>{{ $pageTitle }}</title>
         <meta name="description" content="{{ $metaDescription }}">

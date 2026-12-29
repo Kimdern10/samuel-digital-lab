@@ -329,6 +329,10 @@ class Setting extends Model
             ? "\n\nWe also use Google advertising. If you accept cookies, Google may use them to show ads and to tell us when one of our ads led to a request."
             : '';
 
+        if (self::get('google_tag_manager_id') !== '') {
+            $ads .= "\n\nGoogle's tag loads on our pages for every visitor. Until you accept cookies it does not store any on your device, but Google still receives basic information about the visit, such as the page opened, the type of browser and your IP address.";
+        }
+
         return <<<MARKDOWN
             This page explains what personal information {$business} collects through this website, why, and what you can ask us to do with it. We follow the Nigeria Data Protection Act 2023.
 
