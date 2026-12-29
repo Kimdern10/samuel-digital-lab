@@ -5,6 +5,7 @@ use App\Mail\InvoiceIssued;
 use App\Mail\InvoicePaid;
 use App\Models\Invoice;
 use App\Models\Project;
+use App\Models\Setting;
 use App\Models\User;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
@@ -58,6 +59,28 @@ test('the admin creates an invoice in naira, stored in kobo, and emails it with 
 
     Mail::assertSent(InvoiceIssued::class, fn (InvoiceIssued $mail) => $mail->hasTo($project->client->email)
         && $mail->attachments()[0]->as === 'invoice-'.$invoice->number.'.pdf');
+});
+
+test('the admin saves the bank details on the invoices page and on an invoice', function () {
+    $this->actingAs(User::factory()->admin()->create());
+
+    Livewire::test('pages::admin.invoices.index')
+        ->set('bankDetails', 'GTBank, Samuel Digital Lab, 0123456789')
+        ->call('saveBankDetails')
+        ->assertHasNoErrors();
+
+    expect(Setting::get('bank_details'))->toBe('GTBank, Samuel Digital Lab, 0123456789');
+
+    Livewire::test('pages::admin.invoices.form')
+        ->assertSet('bankDetails', 'GTBank, Samuel Digital Lab, 0123456789')
+        ->set('clientId', (string) User::factory()->create()->id)
+        ->set('title', 'Deposit')
+        ->set('items', [['description' => 'Deposit', 'amount' => '1000']])
+        ->set('bankDetails', 'Access Bank, Samuel Digital Lab, 0123456789')
+        ->call('save')
+        ->assertHasNoErrors();
+
+    expect(Setting::get('bank_details'))->toBe('Access Bank, Samuel Digital Lab, 0123456789');
 });
 
 test('invoice numbers keep counting after one is deleted', function () {

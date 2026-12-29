@@ -3,6 +3,7 @@
 use App\Enums\InvoiceStatus;
 use App\Models\Invoice;
 use App\Models\Project;
+use App\Models\Setting;
 use App\Models\User;
 use App\Support\InvoiceMailer;
 use Flux\Flux;
@@ -28,6 +29,8 @@ new #[Title('Invoice')] class extends Component {
 
     public string $notes = '';
 
+    public string $bankDetails = '';
+
     public string $paymentMethod = 'bank_transfer';
 
     public string $paymentReference = '';
@@ -37,6 +40,8 @@ new #[Title('Invoice')] class extends Component {
      */
     public function mount(?Invoice $invoice = null): void
     {
+        $this->bankDetails = Setting::get('bank_details');
+
         if ($invoice?->exists) {
             $this->invoice = $invoice;
             $this->clientId = (string) $invoice->user_id;
@@ -141,6 +146,7 @@ new #[Title('Invoice')] class extends Component {
             'items.*.amount' => ['required', 'numeric', 'min:0', 'max:100000000'],
             'dueOn' => ['nullable', 'date'],
             'notes' => ['nullable', 'string', 'max:2000'],
+            'bankDetails' => ['nullable', 'string', 'max:500'],
         ], [], [
             'clientId' => 'client',
             'items.*.description' => 'item description',
@@ -152,6 +158,8 @@ new #[Title('Invoice')] class extends Component {
 
             return;
         }
+
+        Setting::put(['bank_details' => trim($this->bankDetails)]);
 
         $attributes = [
             'user_id' => (int) $this->clientId,
@@ -302,6 +310,17 @@ new #[Title('Invoice')] class extends Component {
             </div>
 
             <flux:input wire:model="dueOn" type="date" :label="__('Due date')" />
+
+            <div class="grid gap-3 rounded-xl border border-zinc-200 p-4 dark:border-zinc-700">
+                <flux:heading>{{ __('How the client pays') }}</flux:heading>
+                <flux:text class="text-sm">
+                    {{ \App\Support\Paystack::enabled()
+                        ? __('Paystack is on: the client gets a button to pay by card, transfer or USSD.')
+                        : __('Paystack is off: the client pays by bank transfer only.') }}
+                </flux:text>
+                <flux:textarea wire:model="bankDetails" rows="3" :label="__('Your bank details for transfers')" :description="__('Saved for all your invoices, so you type this once.')" :placeholder="__('e.g. Bank: GTBank · Account name: Samuel Digital Lab · Account number: 0123456789')" />
+            </div>
+
             <flux:textarea wire:model="notes" rows="3" :label="__('Note to the client (optional)')" :placeholder="__('e.g. The balance is due on launch day.')" />
         </fieldset>
 

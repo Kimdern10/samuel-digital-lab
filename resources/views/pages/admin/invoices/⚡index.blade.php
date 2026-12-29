@@ -68,7 +68,7 @@ new #[Title('Invoices')] class extends Component {
     {
         $this->validate(['bankDetails' => ['nullable', 'string', 'max:500']]);
 
-        Setting::put('bank_details', trim($this->bankDetails));
+        Setting::put(['bank_details' => trim($this->bankDetails)]);
 
         Flux::toast(variant: 'success', text: __('Bank details saved.'));
     }
@@ -94,10 +94,16 @@ new #[Title('Invoices')] class extends Component {
         </div>
     </div>
 
+    <form wire:submit="saveBankDetails" class="grid max-w-xl gap-4 rounded-xl border border-zinc-200 p-5 dark:border-zinc-700">
+        <flux:heading size="lg">{{ __('Bank transfer details') }}</flux:heading>
+        <flux:textarea wire:model="bankDetails" rows="3" :label="__('Shown on unpaid invoices, PDFs and invoice emails')" :placeholder="__('e.g. Bank: GTBank · Account name: Samuel Digital Lab · Account number: 0123456789')" />
+        <div class="flex justify-end"><flux:button variant="primary" type="submit">{{ __('Save bank details') }}</flux:button></div>
+    </form>
+
     @unless (\App\Support\Paystack::enabled())
         <flux:callout icon="information-circle" color="amber">
             <flux:callout.heading>{{ __('Online payment is off') }}</flux:callout.heading>
-            <flux:callout.text>{{ __('Add PAYSTACK_PUBLIC_KEY and PAYSTACK_SECRET_KEY to your .env file to let clients pay by card or bank with Paystack. Until then they see your bank details below.') }}</flux:callout.text>
+            <flux:callout.text>{{ __('Add PAYSTACK_PUBLIC_KEY and PAYSTACK_SECRET_KEY to your .env file to let clients pay by card or bank with Paystack. Until then they see your bank details above.') }}</flux:callout.text>
         </flux:callout>
     @endunless
 
@@ -134,10 +140,4 @@ new #[Title('Invoices')] class extends Component {
         </div>
         {{ $this->invoices->links() }}
     @endif
-
-    <form wire:submit="saveBankDetails" class="grid max-w-xl gap-4 rounded-xl border border-zinc-200 p-5 dark:border-zinc-700">
-        <flux:heading size="lg">{{ __('Bank transfer details') }}</flux:heading>
-        <flux:textarea wire:model="bankDetails" rows="3" :label="__('Shown on unpaid invoices, PDFs and invoice emails')" :placeholder="__('e.g. Bank: GTBank · Account name: Samuel Digital Lab · Account number: 0123456789')" />
-        <div class="flex justify-end"><flux:button variant="primary" type="submit">{{ __('Save bank details') }}</flux:button></div>
-    </form>
 </div>
