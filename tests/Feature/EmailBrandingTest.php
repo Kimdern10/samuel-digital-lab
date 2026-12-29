@@ -23,7 +23,7 @@ test('the email confirmation and password reset emails carry the logo, business 
     foreach ([$verify, $reset] as $mail) {
         expect((string) $mail->render())
             ->toContain('Hi Ngozi Eze,')
-            ->toContain('class="footer-name"')
+            ->toContain('class="footer"')
             ->not->toContain('Laravel');
     }
 });
