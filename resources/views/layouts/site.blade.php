@@ -74,6 +74,7 @@
         @else
             <link rel="icon" href="/favicon.ico" sizes="any">
             <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+            <link rel="icon" href="/brand/logo-icon-512.png" type="image/png" sizes="512x512">
             <link rel="apple-touch-icon" href="/apple-touch-icon.png">
         @endif
 

@@ -19,12 +19,22 @@
 
 <x-layouts::site>
     <x-slot:head>
+        {{-- Blade has its own "context" command, so the word is kept apart from the @ sign --}}
+        <script type="application/ld+json">{!! json_encode([
+            '@'.'context' => 'https://schema.org',
+            '@type' => 'WebSite',
+            'name' => $site['business_name'],
+            'alternateName' => [str_replace(' ', '', $site['business_name']), parse_url(route('home'), PHP_URL_HOST)],
+            'url' => rtrim(route('home'), '/').'/',
+        ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) !!}</script>
         <script type="application/ld+json">{!! json_encode(array_filter([
-            '@context' => 'https://schema.org',
+            '@'.'context' => 'https://schema.org',
             '@type' => 'ProfessionalService',
             'name' => $site['business_name'],
             'description' => $site['seo_description'],
             'url' => route('home'),
+            'logo' => asset('brand/logo-icon-512.png'),
+            'image' => asset('brand/share.png'),
             'telephone' => '+'.WhatsApp::number($site['whatsapp_primary']),
             'email' => $site['email'],
             'areaServed' => 'NG',
@@ -33,7 +43,7 @@
         ]), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) !!}</script>
         @if ($faqs->isNotEmpty())
             <script type="application/ld+json">{!! json_encode([
-                '@context' => 'https://schema.org',
+                '@'.'context' => 'https://schema.org',
                 '@type' => 'FAQPage',
                 'mainEntity' => $faqs->map(fn ($faq) => ['@type' => 'Question', 'name' => $faq->question, 'acceptedAnswer' => ['@type' => 'Answer', 'text' => $faq->answer]])->all(),
             ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) !!}</script>

@@ -152,3 +152,13 @@ test('the sitemap lists published works and robots.txt points to it', function (
         ->assertSee('Sitemap: '.route('sitemap'))
         ->assertSee('Disallow: /admin');
 });
+
+test('the home page tells Google the business name in valid structured data', function () {
+    $html = (string) $this->get(route('home'))->assertOk()->getContent();
+
+    preg_match_all('#<script type="application/ld\+json">(.*?)</script>#s', $html, $matches);
+    $blocks = collect($matches[1])->map(fn (string $json): array => (array) json_decode($json, true));
+
+    expect($blocks->every(fn (array $block): bool => ($block['@context'] ?? null) === 'https://schema.org'))->toBeTrue()
+        ->and($blocks->firstWhere('@type', 'WebSite')['name'] ?? null)->toBe(Setting::get('business_name'));
+});
