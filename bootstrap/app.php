@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\EnsureOwnPassword;
 use App\Http\Middleware\EnsureUserIsAdmin;
 use App\Http\Responses\LoginResponse;
 use Illuminate\Foundation\Application;
@@ -16,6 +17,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias([
             'admin' => EnsureUserIsAdmin::class,
+            'own-password' => EnsureOwnPassword::class,
         ]);
 
         // Logged-in visitors to the login page go to their own home: the admin or the client portal.

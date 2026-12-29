@@ -9,9 +9,10 @@ use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 use Illuminate\Queue\SerializesModels;
+use SensitiveParameter;
 
 /**
- * Invites a client to their portal with a link to set their password. Sent straight away (no queue).
+ * Invites a client to their portal with the password for their first login. Sent straight away (no queue).
  */
 class ClientInvited extends Mailable
 {
@@ -20,7 +21,7 @@ class ClientInvited extends Mailable
     /**
      * Create a new message instance.
      */
-    public function __construct(public User $client, public string $setPasswordUrl) {}
+    public function __construct(public User $client, #[SensitiveParameter] public string $password) {}
 
     /**
      * Get the message envelope.
@@ -42,6 +43,7 @@ class ClientInvited extends Mailable
             with: [
                 'businessName' => Setting::get('business_name'),
                 'loginUrl' => route('login'),
+                'days' => User::TEMPORARY_PASSWORD_DAYS,
             ],
         );
     }

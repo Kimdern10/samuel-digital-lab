@@ -7,13 +7,21 @@
 - open the preview link while we build,
 - see and pay your invoices online.
 
-<x-mail::button :url="$setPasswordUrl" color="success">
-Set your password
+Here are your login details:
+
+<x-mail::panel>
+Email: **{{ $client->email }}**
+
+Password: **{{ $password }}**
+</x-mail::panel>
+
+<x-mail::button :url="$loginUrl" color="success">
+Log in
 </x-mail::button>
 
-This link works for 48 hours. After that, go to [the login page]({{ $loginUrl }}) and choose "Forgot your password?" to get a new one.
+The first time you log in, we will ask you to choose your own password. The one above works for {{ $days }} days. After that, choose "Forgot your password?" on the login page to get a new one.
 
-Your login email is **{{ $client->email }}**.
+Please do not forward this email to anyone.
 
 {{ $businessName }}
 </x-mail::message>

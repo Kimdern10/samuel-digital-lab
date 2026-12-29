@@ -5,7 +5,6 @@ use App\Models\User;
 use Flux\Flux;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Mail;
-use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Computed;
@@ -42,7 +41,7 @@ new #[Title('Clients')] class extends Component {
     }
 
     /**
-     * Create the client's account and, if chosen, email them a link to set their password.
+     * Create the client's account and, if chosen, email them their login details.
      */
     public function save(): void
     {
@@ -75,16 +74,20 @@ new #[Title('Clients')] class extends Component {
     }
 
     /**
-     * Email the client a link to set their password and open their portal.
+     * Email the client a new password for their first login. Their old password stops working.
      */
     public function invite(int $id): void
     {
         $client = User::query()->where('is_admin', false)->findOrFail($id);
-        $url = route('password.reset', ['token' => Password::broker()->createToken($client), 'email' => $client->email]);
+        $password = User::temporaryPassword();
 
         try {
-            Mail::to($client->email)->send(new ClientInvited($client, $url));
-            Flux::toast(variant: 'success', text: __('Invite sent to :email.', ['email' => $client->email]));
+            Mail::to($client->email)->send(new ClientInvited($client, $password));
+
+            // Saved only after the email has gone, so a mail problem never locks a client out.
+            $client->forceFill(['password' => $password, 'temporary_password_at' => now(), 'remember_token' => Str::random(60)])->save();
+
+            Flux::toast(variant: 'success', text: __('Login details sent to :email.', ['email' => $client->email]));
         } catch (\Throwable $exception) {
             report($exception);
             Flux::toast(variant: 'danger', text: __('The email could not be sent. Check your mail settings.'));
@@ -124,7 +127,7 @@ new #[Title('Clients')] class extends Component {
                     </div>
                     <div class="flex flex-wrap gap-2">
                         <flux:button size="sm" icon="plus" :href="route('admin.projects.index', ['client' => $client->id])" wire:navigate>{{ __('Project') }}</flux:button>
-                        <flux:button size="sm" icon="envelope" wire:click="invite({{ $client->id }})">{{ __('Send login link') }}</flux:button>
+                        <flux:button size="sm" icon="envelope" wire:click="invite({{ $client->id }})" wire:confirm="{{ __('Email :name a new password? Their old password will stop working.', ['name' => $client->name]) }}">{{ __('Send login details') }}</flux:button>
                         <flux:button size="sm" variant="danger" icon="trash" wire:click="delete({{ $client->id }})" wire:confirm="{{ __('Delete this client, their projects and invoices? This cannot be undone.') }}" :aria-label="__('Delete')" />
                     </div>
                 </div>
@@ -137,7 +140,7 @@ new #[Title('Clients')] class extends Component {
             <flux:heading size="lg">{{ __('Add a client') }}</flux:heading>
             <flux:input wire:model="name" :label="__('Name')" :placeholder="__('e.g. Ngozi Eze')" required />
             <flux:input wire:model="email" type="email" :label="__('Email')" required />
-            <flux:switch wire:model="sendInvite" :label="__('Email them a link to set their password')" />
+            <flux:switch wire:model="sendInvite" :label="__('Email them their login details')" />
             <div class="flex justify-end gap-2">
                 <flux:modal.close><flux:button variant="ghost">{{ __('Cancel') }}</flux:button></flux:modal.close>
                 <flux:button variant="primary" type="submit">{{ __('Add client') }}</flux:button>

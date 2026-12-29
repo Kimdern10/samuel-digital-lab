@@ -1,11 +1,18 @@
 <?php
 
+use App\Http\Controllers\ChoosePasswordController;
 use App\Http\Controllers\InvoiceLinkController;
 use App\Http\Controllers\InvoicePdfController;
 use App\Http\Controllers\PaystackController;
 use Illuminate\Support\Facades\Route;
 
-Route::middleware(['auth', 'verified'])->prefix('portal')->group(function () {
+// First login with the password from the invite email.
+Route::middleware(['auth', 'own-password'])->group(function () {
+    Route::get('choose-password', [ChoosePasswordController::class, 'show'])->name('password.choose');
+    Route::post('choose-password', [ChoosePasswordController::class, 'store'])->middleware('throttle:10,1')->name('password.choose.store');
+});
+
+Route::middleware(['auth', 'verified', 'own-password'])->prefix('portal')->group(function () {
     Route::livewire('/', 'pages::portal.home')->name('portal');
     Route::livewire('projects/{project}', 'pages::portal.project')->name('portal.projects.show');
     Route::livewire('invoices', 'pages::portal.invoices')->name('portal.invoices');

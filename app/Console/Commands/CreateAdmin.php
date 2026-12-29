@@ -48,6 +48,7 @@ class CreateAdmin extends Command
             'name' => $name,
             'email' => strtolower($email),
             'password' => $password,
+            'temporary_password_at' => null,
             'is_admin' => true,
             'email_verified_at' => $user->email_verified_at ?? now(),
         ])->save();

@@ -5,6 +5,7 @@ use App\Mail\ClientInvited;
 use App\Models\Invoice;
 use App\Models\Project;
 use App\Models\User;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
 use Livewire\Livewire;
 
@@ -89,7 +90,9 @@ test('the admin can add a client and email them a link to set their password', f
         ->and($client->hasVerifiedEmail())->toBeTrue();
 
     Mail::assertSent(ClientInvited::class, fn (ClientInvited $mail) => $mail->hasTo('ngozi@example.com')
-        && str_contains($mail->setPasswordUrl, '/reset-password/'));
+        && Hash::check($mail->password, $client->password));
+
+    expect($client->temporary_password_at)->not->toBeNull();
 });
 
 test('a client email can only be used once', function () {
@@ -149,4 +152,32 @@ test('a project can only be created for a client', function () {
         ->call('save')
         ->assertHasNoErrors()
         ->assertRedirect(route('admin.projects.show', Project::query()->sole()));
+});
+
+test('a client chooses their own password after logging in with the emailed one', function () {
+    $client = User::factory()->create();
+    $client->forceFill(['password' => 'kT7m-Rw4x-P9dh', 'temporary_password_at' => now()])->save();
+
+    $this->post(route('login.store'), ['email' => $client->email, 'password' => 'kT7m-Rw4x-P9dh']);
+
+    $this->get(route('portal'))->assertRedirect(route('password.choose'));
+    $this->get(route('password.choose'))->assertOk()->assertSee('Choose your password');
+
+    $this->post(route('password.choose.store'), ['password' => 'kT7m-Rw4x-P9dh', 'password_confirmation' => 'kT7m-Rw4x-P9dh'])
+        ->assertSessionHasErrors('password');
+
+    $this->post(route('password.choose.store'), ['password' => 'My-Own-Pass-2027', 'password_confirmation' => 'My-Own-Pass-2027'])
+        ->assertRedirect(route('portal', absolute: false));
+
+    $this->get(route('portal'))->assertOk();
+
+    expect(Hash::check('My-Own-Pass-2027', $client->fresh()->password))->toBeTrue();
+});
+
+test('an emailed password stops working after a week', function () {
+    $client = User::factory()->create();
+    $client->forceFill(['temporary_password_at' => now()->subDays(8)])->save();
+
+    $this->actingAs($client)->get(route('portal'))->assertRedirect(route('password.request'));
+    $this->assertGuest();
 });

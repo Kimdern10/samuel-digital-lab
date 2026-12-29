@@ -5,7 +5,7 @@
         <!-- Session Status -->
         <x-auth-session-status class="text-center" :status="session('status')" />
 
-        <form method="POST" action="{{ route('password.update') }}" class="flex flex-col gap-6">
+        <form method="POST" action="{{ route('password.update') }}" class="flex flex-col gap-6" onsubmit="if (this.dataset.sent) return false; this.dataset.sent = '1'; setTimeout(() => delete this.dataset.sent, 8000)">
             @csrf
             <!-- Token -->
             <input type="hidden" name="token" value="{{ request()->route('token') }}">
@@ -19,6 +19,17 @@
                 required
                 autocomplete="email"
             />
+
+            @error('email')
+                <div class="text-sm">
+                    {{ __('This link was already used, or a newer one was sent.') }}
+                    {{ __('Try logging in with the password you just chose, or get a new link.') }}
+                    <div class="mt-2 flex gap-4">
+                        <flux:link :href="route('login')">{{ __('Log in') }}</flux:link>
+                        <flux:link :href="route('password.request')">{{ __('Get a new link') }}</flux:link>
+                    </div>
+                </div>
+            @enderror
 
             <!-- Password -->
             <flux:input

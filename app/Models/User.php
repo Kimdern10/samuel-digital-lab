@@ -22,6 +22,7 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
  * @property string $email
  * @property Carbon|null $email_verified_at
  * @property string $password
+ * @property Carbon|null $temporary_password_at When we emailed them a password they still have to replace
  * @property bool $is_admin
  * @property string|null $two_factor_secret
  * @property string|null $two_factor_recovery_codes
@@ -34,6 +35,11 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
 #[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token'])]
 class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
 {
+    /**
+     * How many days a password sent by email keeps working.
+     */
+    public const int TEMPORARY_PASSWORD_DAYS = 7;
+
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable, PasskeyAuthenticatable, TwoFactorAuthenticatable;
 
@@ -47,8 +53,28 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'temporary_password_at' => 'datetime',
             'is_admin' => 'boolean',
         ];
+    }
+
+    /**
+     * A random password that is easy to read and type: no 0/O or 1/l/I.
+     */
+    public static function temporaryPassword(): string
+    {
+        $letters = 'ABCDEFGHJKMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789';
+        $groups = [];
+
+        for ($group = 0; $group < 3; $group++) {
+            $groups[$group] = '';
+
+            for ($letter = 0; $letter < 4; $letter++) {
+                $groups[$group] .= $letters[random_int(0, strlen($letters) - 1)];
+            }
+        }
+
+        return implode('-', $groups);
     }
 
     /**
