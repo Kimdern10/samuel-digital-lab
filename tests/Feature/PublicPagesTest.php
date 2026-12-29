@@ -162,3 +162,10 @@ test('the home page tells Google the business name in valid structured data', fu
     expect($blocks->every(fn (array $block): bool => ($block['@context'] ?? null) === 'https://schema.org'))->toBeTrue()
         ->and($blocks->firstWhere('@type', 'WebSite')['name'] ?? null)->toBe(Setting::get('business_name'));
 });
+
+test('pages tell browsers not to show the site inside another website', function () {
+    $this->get(route('home'))
+        ->assertOk()
+        ->assertHeader('X-Frame-Options', 'SAMEORIGIN')
+        ->assertHeader('X-Content-Type-Options', 'nosniff');
+});
