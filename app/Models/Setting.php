@@ -43,6 +43,7 @@ class Setting extends Model
         'logo_path' => '',
         'logo_show_name' => '1',
         'google_analytics_id' => '',
+        'google_tag_manager_id' => '',
         'google_site_verification' => '',
         'bing_site_verification' => '',
         'google_ads_id' => '',
@@ -193,7 +194,7 @@ class Setting extends Model
     public const array BUSINESS_KEYS = [
         'business_name', 'tagline', 'whatsapp_primary', 'whatsapp_secondary', 'email', 'city',
         'facebook_url', 'instagram_url', 'x_url', 'linkedin_url', 'tiktok_url', 'logo_path', 'logo_show_name',
-        'google_analytics_id', 'google_site_verification', 'bing_site_verification', 'google_ads_id', 'google_ads_label', 'adsense_client', 'adsense_slot',
+        'google_analytics_id', 'google_tag_manager_id', 'google_site_verification', 'bing_site_verification', 'google_ads_id', 'google_ads_label', 'adsense_client', 'adsense_slot',
         'seo_work_title', 'seo_work_description', 'seo_blog_title', 'seo_blog_description', 'seo_about_title', 'seo_about_description', 'seo_call_title', 'seo_call_description',
         'privacy_policy', 'google_rating', 'google_review_count', 'google_reviews_url',
         'calc_eyebrow', 'calc_title', 'calc_text', 'calc_extra_page_price',
@@ -243,7 +244,15 @@ class Setting extends Model
      */
     public static function needsConsent(): bool
     {
-        return self::get('google_analytics_id') !== '' || self::showsAds() || self::get('google_ads_id') !== '';
+        return self::get('google_analytics_id') !== '' || self::usesGoogleAdvertising();
+    }
+
+    /**
+     * Can the site use Google's advertising? Tag Manager counts, because ad tags can be added inside it at any time.
+     */
+    public static function usesGoogleAdvertising(): bool
+    {
+        return self::get('google_tag_manager_id') !== '' || self::get('google_ads_id') !== '' || self::showsAds();
     }
 
     /**
@@ -316,7 +325,7 @@ class Setting extends Model
         $business = $values['business_name'];
         $email = $values['email'];
         $phone = $values['whatsapp_primary'];
-        $ads = self::get('google_ads_id') !== '' || self::showsAds()
+        $ads = self::usesGoogleAdvertising()
             ? "\n\nWe also use Google advertising. If you accept cookies, Google may use them to show ads and to tell us when one of our ads led to a request."
             : '';
 

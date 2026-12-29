@@ -80,6 +80,9 @@
             @if (filled($site['google_analytics_id']))
                 <meta name="analytics-id" content="{{ $site['google_analytics_id'] }}">
             @endif
+            @if (filled($site['google_tag_manager_id']))
+                <meta name="tag-manager-id" content="{{ $site['google_tag_manager_id'] }}">
+            @endif
             @if (filled($site['google_ads_id']))
                 <meta name="google-ads-id" content="{{ $site['google_ads_id'] }}" data-label="{{ $site['google_ads_label'] }}">
             @endif
@@ -191,7 +194,7 @@
 
         @if ($needsConsent && ! $isAdmin)
             <div class="cookie" data-cookie-banner role="dialog" aria-live="polite" aria-label="Cookie notice" hidden>
-                <p>We use cookies to count visits{{ filled($site['google_ads_id']) || \App\Models\Setting::showsAds() ? ', for Google ads' : '' }} and improve this website. <a href="{{ route('privacy') }}" wire:navigate.hover>Learn more</a></p>
+                <p>We use cookies to count visits{{ \App\Models\Setting::usesGoogleAdvertising() ? ', for Google ads' : '' }} and improve this website. <a href="{{ route('privacy') }}" wire:navigate.hover>Learn more</a></p>
                 <div class="cookie__actions">
                     <button type="button" class="btn btn--outline btn--sm" data-cookie-choice="declined">Decline</button>
                     <button type="button" class="btn btn--primary btn--sm" data-cookie-choice="accepted">Accept</button>

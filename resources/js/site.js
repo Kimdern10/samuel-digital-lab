@@ -68,13 +68,14 @@ document.addEventListener('keydown', (event) => {
     }
 });
 
-// Cookie consent: Google Analytics, Google Ads and AdSense load only after the visitor accepts
+// Cookie consent: Google Analytics, Tag Manager, Google Ads and AdSense load only after the visitor accepts
 const googleTag = (name) => document.querySelector(`meta[name="${name}"]`);
 
 // Ads are a new thing to agree to, so an older "yes" for statistics alone does not cover them
-const consentKey = () => (googleTag('google-ads-id') || googleTag('adsense-client') ? 'sdl-cookie-consent-ads' : 'sdl-cookie-consent');
+const consentKey = () => (googleTag('tag-manager-id') || googleTag('google-ads-id') || googleTag('adsense-client') ? 'sdl-cookie-consent-ads' : 'sdl-cookie-consent');
 let analyticsLoaded = false;
 let adsenseLoaded = false;
+let tagManagerLoaded = false;
 
 const getConsent = () => {
     try {
@@ -107,6 +108,19 @@ const loadAnalytics = () => {
     addScript(`https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(ids[0])}`);
 };
 
+const loadTagManager = () => {
+    const id = googleTag('tag-manager-id')?.content;
+
+    if (! id || tagManagerLoaded) {
+        return;
+    }
+
+    tagManagerLoaded = true;
+    window.dataLayer = window.dataLayer || [];
+    window.dataLayer.push({ 'gtm.start': Date.now(), event: 'gtm.js' });
+    addScript(`https://www.googletagmanager.com/gtm.js?id=${encodeURIComponent(id)}`);
+};
+
 // Fill the ad under a blog article
 const loadAds = () => {
     const client = googleTag('adsense-client')?.content;
@@ -129,11 +143,17 @@ const loadAds = () => {
 
 const loadGoogle = () => {
     loadAnalytics();
+    loadTagManager();
     loadAds();
 };
 
 // A quote request or booked call: tell Analytics and Google Ads that an ad or page worked
 window.addEventListener('lead-sent', () => {
+    // In Tag Manager, use a "Custom Event" trigger named lead_sent
+    if (tagManagerLoaded) {
+        window.dataLayer.push({ event: 'lead_sent' });
+    }
+
     if (typeof window.gtag !== 'function') {
         return;
     }

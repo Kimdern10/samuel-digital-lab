@@ -18,6 +18,8 @@ new #[Title('SEO & ads')] class extends Component {
 
     public string $analyticsId = '';
 
+    public string $tagManagerId = '';
+
     public string $adsId = '';
 
     public string $adsLabel = '';
@@ -37,6 +39,7 @@ new #[Title('SEO & ads')] class extends Component {
         $this->googleCode = $settings['google_site_verification'];
         $this->bingCode = $settings['bing_site_verification'];
         $this->analyticsId = $settings['google_analytics_id'];
+        $this->tagManagerId = $settings['google_tag_manager_id'];
         $this->adsId = $settings['google_ads_id'];
         $this->adsLabel = $settings['google_ads_label'];
         $this->adsenseClient = $settings['adsense_client'];
@@ -133,6 +136,26 @@ new #[Title('SEO & ads')] class extends Component {
         Setting::put(['google_analytics_id' => $this->analyticsId]);
 
         Flux::toast(variant: 'success', text: $this->analyticsId === '' ? __('Visitor statistics turned off.') : __('Visitor statistics turned on.'));
+    }
+
+    /**
+     * Save the Google Tag Manager container. The whole code from Google can be pasted too.
+     */
+    public function saveTagManager(): void
+    {
+        $this->tagManagerId = strtoupper(trim($this->tagManagerId));
+
+        if (preg_match('/GTM-[A-Z0-9]{4,12}/', $this->tagManagerId, $found) === 1) {
+            $this->tagManagerId = $found[0];
+        }
+
+        $this->validate(['tagManagerId' => ['nullable', 'regex:/^GTM-[A-Z0-9]{4,12}$/']], [
+            'tagManagerId.regex' => 'This should look like GTM-ABC1234. Find it at the top of tagmanager.google.com.',
+        ]);
+
+        Setting::put(['google_tag_manager_id' => $this->tagManagerId]);
+
+        Flux::toast(variant: 'success', text: $this->tagManagerId === '' ? __('Google Tag Manager turned off.') : __('Google Tag Manager turned on.'));
     }
 
     /**
@@ -256,7 +279,21 @@ new #[Title('SEO & ads')] class extends Component {
 
     <flux:card class="grid gap-4">
         <div>
-            <flux:heading size="lg">{{ __('4. Google Ads: pay to be found') }}</flux:heading>
+            <flux:heading size="lg">{{ __('4. Google Tag Manager') }}</flux:heading>
+            <flux:text class="mt-1">{{ __('One place to manage Google tags without changing your website. If you add Analytics or Google Ads inside Tag Manager, leave their boxes on this page empty, or visits are counted twice.') }}</flux:text>
+        </div>
+        <form wire:submit="saveTagManager" class="flex flex-wrap items-end gap-3">
+            <flux:input wire:model="tagManagerId" :label="__('Container ID')" placeholder="GTM-ABC1234" class="max-w-64" />
+            <flux:button type="submit">{{ __('Save') }}</flux:button>
+        </form>
+        @if (\App\Models\Setting::get('google_tag_manager_id') !== '')
+            <flux:text class="text-sm"><flux:badge size="sm" color="green">{{ __('On') }}</flux:badge> {{ __('Leave the box empty and save to turn it off.') }}</flux:text>
+        @endif
+    </flux:card>
+
+    <flux:card class="grid gap-4">
+        <div>
+            <flux:heading size="lg">{{ __('5. Google Ads: pay to be found') }}</flux:heading>
             <flux:text class="mt-1">{{ __('For when you advertise your business on Google. This tells Google Ads when a visitor sends a quote request or books a call, so you know which ads work. Paste the conversion ID and label from ads.google.com → Goals → Conversions.') }}</flux:text>
         </div>
         <form wire:submit="saveGoogleAds" class="grid gap-4">
@@ -273,7 +310,7 @@ new #[Title('SEO & ads')] class extends Component {
 
     <flux:card class="grid gap-4">
         <div>
-            <flux:heading size="lg">{{ __('5. Google AdSense: earn from ads') }}</flux:heading>
+            <flux:heading size="lg">{{ __('6. Google AdSense: earn from ads') }}</flux:heading>
             <flux:text class="mt-1">{{ __('Shows one Google ad under each blog article, and nowhere else, so adverts do not pull clients away from your services. Google must approve your website first. Turn "Auto ads" off in AdSense.') }}</flux:text>
         </div>
         <form wire:submit="saveAdsense" class="grid gap-4">
