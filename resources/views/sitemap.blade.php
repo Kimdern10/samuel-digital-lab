@@ -34,6 +34,9 @@
         <loc>{{ route('about') }}</loc>
     </url>
     <url>
+        <loc>{{ route('awka') }}</loc>
+    </url>
+    <url>
         <loc>{{ route('consultation') }}</loc>
     </url>
     <url>

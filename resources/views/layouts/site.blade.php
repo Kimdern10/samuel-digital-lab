@@ -186,6 +186,7 @@
                                 <li><a href="mailto:{{ $site['email'] }}">{{ $site['email'] }}</a></li>
                             @endif
                             <li>{{ $site['city'] }}</li>
+                            <li><a href="{{ route('awka') }}" wire:navigate.hover>Web designer in Awka</a></li>
                         </ul>
                     </div>
                     <div>

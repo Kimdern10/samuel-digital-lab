@@ -14,6 +14,7 @@ Route::get('work/{work}', [WorkController::class, 'show'])->name('work.show');
 Route::get('blog', [BlogController::class, 'index'])->name('blog.index');
 Route::get('blog/{post}', [BlogController::class, 'show'])->name('blog.show');
 Route::view('about', 'about')->name('about');
+Route::view('web-designer-in-awka', 'web-designer-awka')->name('awka');
 Route::view('book-a-call', 'book-a-call')->name('consultation');
 Route::view('privacy', 'privacy')->name('privacy');
 Route::get('newsletter/unsubscribe/{token}', [NewsletterController::class, 'unsubscribe'])->name('newsletter.unsubscribe');

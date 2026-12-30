@@ -176,3 +176,13 @@ test('section links open the home page without a full reload, and only scroll wh
     $this->get(route('about'))->assertOk()->assertSee($process.'  wire:navigate.hover', false);
     $this->get(route('home'))->assertOk()->assertSee($process, false)->assertDontSee($process.'  wire:navigate.hover', false);
 });
+
+test('the Awka page is public, has a price list and is in the sitemap', function () {
+    $this->get(route('awka'))
+        ->assertOk()
+        ->assertSee('<title>Web designer in Awka, Anambra State', false)
+        ->assertSee('starting price')
+        ->assertSee('"@context":"https://schema.org","@type":"Service"', false);
+
+    $this->get(route('sitemap'))->assertSee(route('awka'), false);
+});
