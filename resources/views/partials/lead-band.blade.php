@@ -8,7 +8,7 @@
                 <p>{{ $site['cta_text'] }}</p>
             </div>
             <div class="hero__ctas">
-                <a class="btn btn--light" href="{{ route('home') }}#contact">Get a quote <x-site-icon name="arrow-right" /></a>
+                <a class="btn btn--light" href="{{ route('home') }}#contact" @unless (request()->routeIs('home')) wire:navigate.hover @endunless>Get a quote <x-site-icon name="arrow-right" /></a>
                 @if (\App\Support\ConsultationSlots::enabled())
                     <a class="btn btn--ghost-light" href="{{ route('consultation') }}" wire:navigate.hover>Book a free call</a>
                 @else

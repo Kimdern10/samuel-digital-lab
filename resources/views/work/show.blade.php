@@ -120,7 +120,7 @@
                         @endforeach
                     </ul>
                 @endif
-                <a class="btn btn--primary btn--block" href="{{ route('home') }}#contact">Get a quote for your site <x-site-icon name="arrow-right" /></a>
+                <a class="btn btn--primary btn--block" href="{{ route('home') }}#contact" wire:navigate.hover>Get a quote for your site <x-site-icon name="arrow-right" /></a>
             </aside>
         </div>
     </section>

@@ -17,6 +17,8 @@
     $metaDescription = $description ?: $site['seo_description'];
     $whatsApp = \App\Support\WhatsApp::link($site['whatsapp_primary'], 'Hello '.$site['business_name'].', I would like a website.');
     $socials = array_filter(['Facebook' => $site['facebook_url'], 'Instagram' => $site['instagram_url'], 'X' => $site['x_url'], 'LinkedIn' => $site['linkedin_url'], 'TikTok' => $site['tiktok_url']]);
+    // Section links scroll on the home page, and open it without a full reload from anywhere else
+    $onHome = request()->routeIs('home');
     $links = array_filter([
         'Services' => route('home').'#services',
         'Work' => route('work.index'),
@@ -122,7 +124,7 @@
                 <a class="brand" href="{{ route('home') }}" wire:navigate.hover aria-label="{{ $site['business_name'] }} home"><x-site-logo /></a>
                 <nav class="site-nav" aria-label="Main">
                     @foreach ($links as $label => $href)
-                        <a href="{{ $href }}" @unless (str_contains($href, '#')) wire:navigate.hover @endunless @if ($current === strtolower($label)) aria-current="page" @endif>{{ $label }}</a>
+                        <a href="{{ $href }}" @unless ($onHome && str_contains($href, '#')) wire:navigate.hover @endunless @if ($current === strtolower($label)) aria-current="page" @endif>{{ $label }}</a>
                     @endforeach
                 </nav>
                 <div class="header-tools">
@@ -137,7 +139,7 @@
                         <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
                         <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
                     </button>
-                    <a class="btn btn--primary btn--sm" href="{{ route('home') }}#contact">Get a quote <x-site-icon name="arrow-right" /></a>
+                    <a class="btn btn--primary btn--sm" href="{{ route('home') }}#contact" @unless ($onHome) wire:navigate.hover @endunless>Get a quote <x-site-icon name="arrow-right" /></a>
                     <button class="icon-btn menu-toggle" type="button" data-menu-toggle aria-label="Open menu" aria-expanded="false" aria-controls="mobile-menu"><span></span><span></span></button>
                 </div>
             </div>
@@ -145,9 +147,9 @@
 
         <nav class="mobile-menu" id="mobile-menu" aria-label="Main (mobile)">
             @foreach ($links as $label => $href)
-                <a href="{{ $href }}" @unless (str_contains($href, '#')) wire:navigate.hover @endunless>{{ $label }}</a>
+                <a href="{{ $href }}" @unless ($onHome && str_contains($href, '#')) wire:navigate.hover @endunless>{{ $label }}</a>
             @endforeach
-            <a class="btn btn--primary" href="{{ route('home') }}#contact">Get a free quote <x-site-icon name="arrow-right" /></a>
+            <a class="btn btn--primary" href="{{ route('home') }}#contact" @unless ($onHome) wire:navigate.hover @endunless>Get a free quote <x-site-icon name="arrow-right" /></a>
             @auth
                 <a class="btn btn--ghost-light" href="{{ auth()->user()->is_admin ? route('dashboard') : route('portal') }}">{{ auth()->user()->is_admin ? 'Go to your dashboard' : 'My account' }}</a>
             @endauth
@@ -170,7 +172,7 @@
                         <h4>Explore</h4>
                         <ul>
                             @foreach ($links as $label => $href)
-                                <li><a href="{{ $href }}" @unless (str_contains($href, '#')) wire:navigate.hover @endunless>{{ $label }}</a></li>
+                                <li><a href="{{ $href }}" @unless ($onHome && str_contains($href, '#')) wire:navigate.hover @endunless>{{ $label }}</a></li>
                             @endforeach
                         </ul>
                     </div>

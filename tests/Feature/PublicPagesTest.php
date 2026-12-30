@@ -169,3 +169,10 @@ test('pages tell browsers not to show the site inside another website', function
         ->assertHeader('X-Frame-Options', 'SAMEORIGIN')
         ->assertHeader('X-Content-Type-Options', 'nosniff');
 });
+
+test('section links open the home page without a full reload, and only scroll when already there', function () {
+    $process = 'href="'.route('home').'#process"';
+
+    $this->get(route('about'))->assertOk()->assertSee($process.'  wire:navigate.hover', false);
+    $this->get(route('home'))->assertOk()->assertSee($process, false)->assertDontSee($process.'  wire:navigate.hover', false);
+});

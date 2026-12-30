@@ -63,7 +63,7 @@
                 <h2>Need a website for your business?</h2>
                 <p>Tell us what you need and we'll reply on WhatsApp within one working day with a fixed price.</p>
                 <div class="hero__ctas" style="margin-top: 0">
-                    <a class="btn btn--primary" href="{{ route('home') }}#contact">Get a free quote <x-site-icon name="arrow-right" /></a>
+                    <a class="btn btn--primary" href="{{ route('home') }}#contact" wire:navigate.hover>Get a free quote <x-site-icon name="arrow-right" /></a>
                     <a class="btn btn--outline" href="{{ \App\Support\WhatsApp::link($site['whatsapp_primary'], 'Hello '.$site['business_name'].', I read "'.$post->title.'" and I would like a website.') }}" target="_blank" rel="noopener">Chat on WhatsApp</a>
                 </div>
             </div>

@@ -232,15 +232,30 @@ document.addEventListener('click', (event) => {
     }
 });
 
+// Remember which section was asked for when a link opens the home page from another page
+let wantedSection = '';
+
+document.addEventListener('click', (event) => {
+    const link = event.target.closest('a[href]');
+
+    if (link) {
+        wantedSection = link.host === location.host && link.pathname !== location.pathname ? link.hash.slice(1) : '';
+    }
+}, true);
+
 // Arriving from another page at a section: go there, then tidy the address
 const openSection = () => {
-    const id = location.hash.slice(1);
+    const id = location.hash.slice(1) || wantedSection;
+    wantedSection = '';
 
     if (! id || ! goToSection(id, 'auto')) {
         return;
     }
 
     cleanAddress();
+
+    // Livewire puts a new page at the top, so line up again once it has finished
+    requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView({ behavior: 'auto' }));
 
     // Pictures and fonts can still move things while the page loads, so line up once more
     if (document.readyState !== 'complete') {
