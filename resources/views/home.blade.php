@@ -54,6 +54,7 @@
     <section class="hero">
         <div class="hero__bg" aria-hidden="true">
             <div class="hero__grid"></div>
+            <div class="signals"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
             <div class="blob blob--1"></div>
             <div class="blob blob--2"></div>
             <div class="blob blob--3"></div>
@@ -256,6 +257,7 @@
                         <p data-reveal style="--delay: .1s">{{ $site['process_text'] }}</p>
                     @endif
                 </div>
+                <x-build-animation host="yourbusiness.com" data-reveal />
                 <ol class="steps" style="--steps: {{ count($steps) }}">
                     @foreach ($steps as $step)
                         <li class="step" data-reveal style="--delay: {{ $loop->index * 0.12 }}s">

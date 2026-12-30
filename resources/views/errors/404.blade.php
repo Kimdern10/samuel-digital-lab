@@ -2,6 +2,7 @@
     <section class="page-hero" style="min-height: 100svh; display: grid; align-items: center">
         <div class="hero__bg" aria-hidden="true">
             <div class="hero__grid"></div>
+            <div class="signals"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
             <div class="blob blob--1"></div>
             <div class="blob blob--3"></div>
         </div>

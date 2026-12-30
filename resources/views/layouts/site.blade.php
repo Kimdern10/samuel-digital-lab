@@ -197,6 +197,10 @@
                         </ul>
                     </div>
                 </div>
+                @php($letters = mb_str_split($site['business_name']))
+                <div class="footer__name" style="--letters: {{ count($letters) }}" data-letters aria-hidden="true">
+                    <div>@foreach ($letters as $letter)<span style="--n: {{ $loop->index }}">{{ $letter === ' ' ? "\u{00A0}" : $letter }}</span>@endforeach</div>
+                </div>
                 <div class="footer__bottom">
                     <span>© {{ now()->year }} {{ $site['business_name'] }} · {{ $site['city'] }}</span>
                     <span>

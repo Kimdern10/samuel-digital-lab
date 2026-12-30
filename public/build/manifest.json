@@ -53,7 +53,7 @@
     "isEntry": true
   },
   "resources/css/site.css": {
-    "file": "assets/site-6e64ced4.css",
+    "file": "assets/site-27ef82cb.css",
     "name": "site",
     "names": [
       "site.css"
@@ -74,7 +74,7 @@
     "isEntry": true
   },
   "resources/js/site.js": {
-    "file": "assets/site-14646cfe.js",
+    "file": "assets/site-2071e714.js",
     "name": "site",
     "src": "resources/js/site.js",
     "isEntry": true

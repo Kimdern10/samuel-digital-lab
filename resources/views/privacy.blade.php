@@ -5,6 +5,7 @@
     <section class="page-hero">
         <div class="hero__bg" aria-hidden="true">
             <div class="hero__grid"></div>
+            <div class="signals"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
             <div class="blob blob--1"></div>
         </div>
         <div class="container">

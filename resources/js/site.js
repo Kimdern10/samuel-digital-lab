@@ -351,12 +351,25 @@ document.addEventListener('click', (event) => {
 
 // A soft light that follows the pointer across cards
 document.addEventListener('pointermove', (event) => {
-    const card = event.pointerType === 'mouse' ? event.target.closest?.('.card') : null;
+    const card = event.pointerType === 'mouse' ? event.target.closest?.('.card, .work-card') : null;
 
     if (card) {
         const box = card.getBoundingClientRect();
         card.style.setProperty('--x', `${event.clientX - box.left}px`);
         card.style.setProperty('--y', `${event.clientY - box.top}px`);
+        card.style.setProperty('--tilt-y', `${(((event.clientX - box.left) / box.width) * 2 - 1) * 5}deg`);
+        card.style.setProperty('--tilt-x', `${(1 - ((event.clientY - box.top) / box.height) * 2) * 5}deg`);
+    }
+
+    // and one that follows it across the dark top of each page
+    const top = event.pointerType === 'mouse' ? event.target.closest?.('.hero, .page-hero') : null;
+    const light = top?.querySelector('.hero__bg');
+
+    if (light) {
+        const box = top.getBoundingClientRect();
+        light.classList.add('has-light');
+        light.style.setProperty('--light-x', `${event.clientX - box.left}px`);
+        light.style.setProperty('--light-y', `${event.clientY - box.top}px`);
     }
 }, { passive: true });
 
@@ -432,8 +445,36 @@ const initRotators = () => {
     });
 };
 
+// Split section headings into words, so they can rise one after the other
+const splitHeadings = () => {
+    document.querySelectorAll('.section-head h2, .about__body h2, .features h2, .cta h2').forEach((heading) => {
+        if (heading.children.length || heading.classList.contains('words')) {
+            return;
+        }
+
+        const words = heading.textContent.trim().split(/\s+/);
+
+        heading.textContent = '';
+        heading.classList.add('words');
+
+        words.forEach((text, index) => {
+            const word = document.createElement('span');
+            const inner = document.createElement('span');
+            word.className = 'word';
+            inner.textContent = text;
+            inner.style.setProperty('--n', index);
+            word.append(inner);
+            heading.append(word, index < words.length - 1 ? ' ' : '');
+        });
+    });
+};
+
 const initReveal = () => {
-    const targets = document.querySelectorAll('[data-reveal], [data-count], .score__arc, .steps');
+    if (! reduceMotion && 'IntersectionObserver' in window) {
+        splitHeadings();
+    }
+
+    const targets = document.querySelectorAll('[data-reveal], [data-count], .score__arc, .steps, .words, [data-letters]');
 
     if (! ('IntersectionObserver' in window) || reduceMotion) {
         targets.forEach((element) => element.classList.add('is-visible'));
@@ -451,6 +492,7 @@ const initReveal = () => {
             const element = entry.target;
 
             element.classList.add('is-visible');
+            setTimeout(() => element.classList.add('is-done'), 1600);
 
             if (element.hasAttribute('data-count')) {
                 countUp(element);
@@ -462,10 +504,54 @@ const initReveal = () => {
 
             observer.unobserve(element);
         });
-    }, { rootMargin: '0px 0px 12% 0px', threshold: 0 });
+    }, { rootMargin: '0px 0px -5% 0px', threshold: 0 });
 
     targets.forEach((element) => observer.observe(element));
     onCleanup(() => observer.disconnect());
+};
+
+// The small website in "How we work" builds itself each time it comes into view:
+// chat, quote, build, launch. It plays once, then rests on the finished website.
+const initBuild = () => {
+    const scene = document.querySelector('[data-build]');
+
+    if (! scene || reduceMotion || ! ('IntersectionObserver' in window)) {
+        return;
+    }
+
+    const steps = [...document.querySelectorAll('#process .step')];
+    const durations = [2900, 2500, 2500];
+    let timer = null;
+
+    const show = (stage) => {
+        scene.dataset.stage = stage;
+        // With more or fewer than four steps the scene no longer lines up, so nothing is highlighted
+        steps.forEach((step, index) => step.classList.toggle('is-current', steps.length === 4 && index === stage));
+
+        if (stage < 3) {
+            timer = setTimeout(() => show(stage + 1), durations[stage]);
+        }
+    };
+
+    const stop = () => {
+        clearTimeout(timer);
+        steps.forEach((step) => step.classList.remove('is-current'));
+    };
+
+    const observer = new IntersectionObserver(([entry]) => {
+        stop();
+
+        if (entry.isIntersecting) {
+            show(0);
+        }
+    }, { threshold: .35 });
+
+    observer.observe(scene);
+    onCleanup(() => {
+        observer.disconnect();
+        stop();
+        scene.dataset.stage = 3;
+    });
 };
 
 // Only one question open at a time
@@ -614,6 +700,7 @@ const initPage = () => {
     initScroll();
     initRotators();
     initReveal();
+    initBuild();
     initFaq();
     initLivePreviews();
     initLightbox();
