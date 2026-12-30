@@ -214,20 +214,34 @@ const goToSection = (id, behavior) => {
     return true;
 };
 
+// The section a link points to, whether it is still in the address or was moved out by tidyLinks()
+const sectionOf = (link) => link.dataset.section || link.hash.slice(1);
+
+// Take "#services" out of the links themselves, so it never shows, not even while a page is loading.
+// The page still comes with ordinary links, which work without JavaScript.
+const tidyLinks = () => {
+    document.querySelectorAll('a[href*="#"]').forEach((link) => {
+        if (link.host === location.host && link.hash.length > 1) {
+            link.dataset.section = link.hash.slice(1);
+            link.setAttribute('href', link.pathname + link.search);
+        }
+    });
+};
+
 document.addEventListener('click', (event) => {
-    const link = event.target.closest('a[href*="#"]');
+    const link = event.target.closest('a[data-section], a[href*="#"]');
 
     if (! link || event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || link.target === '_blank') {
         return;
     }
 
-    if (link.host !== location.host || link.pathname !== location.pathname || link.hash.length < 2) {
+    if (link.host !== location.host || link.pathname !== location.pathname || ! sectionOf(link)) {
         return;
     }
 
     setMenu(false);
 
-    if (goToSection(link.hash.slice(1), reduceMotion ? 'auto' : 'smooth')) {
+    if (goToSection(sectionOf(link), reduceMotion ? 'auto' : 'smooth')) {
         event.preventDefault();
     }
 });
@@ -239,7 +253,7 @@ document.addEventListener('click', (event) => {
     const link = event.target.closest('a[href]');
 
     if (link) {
-        wantedSection = link.host === location.host && link.pathname !== location.pathname ? link.hash.slice(1) : '';
+        wantedSection = link.host === location.host && link.pathname !== location.pathname ? sectionOf(link) : '';
     }
 }, true);
 
@@ -712,6 +726,7 @@ const initPage = () => {
     }
 
     setCookieBanner(consent === null && analyticsLoaded === false);
+    tidyLinks();
     initScroll();
     initRotators();
     initReveal();
